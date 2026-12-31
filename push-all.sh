@@ -1,29 +1,26 @@
 #!/bin/bash
-# Usage: ./push-all.sh <version>
-# Example: ./push-all.sh 1.1
+set -euo pipefail
 
-if [ -z "$1" ]; then
-  echo "Usage: $0 <version>"
+if [[ $# -ne 1 || ! $1 =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,112}$ ]]; then
+  echo "Usage: $0 <version> (valid Docker tag prefix, up to 113 characters)" >&2
   exit 1
 fi
-VERSION=$1
 
-# Tag and push CUDA 13.0 (default latest-torch)
-echo "Tagging and pushing CUDA 13.0 images..."
-docker tag afitaitrec/afitaitrec:latest-torch afitaitrec/afitaitrec:${VERSION}-torch
-docker push afitaitrec/afitaitrec:latest-torch
-docker push afitaitrec/afitaitrec:${VERSION}-torch
+version=$1
+image=afitaitrec/afitaitrec
+suffixes=("" "-cuda12.8" "-cuda12.6")
 
-# Tag and push CUDA 12.8
-echo "Tagging and pushing CUDA 12.8 images..."
-docker tag afitaitrec/afitaitrec:latest-torch-cuda12.8 afitaitrec/afitaitrec:${VERSION}-torch-cuda12.8
-docker push afitaitrec/afitaitrec:latest-torch-cuda12.8
-docker push afitaitrec/afitaitrec:${VERSION}-torch-cuda12.8
+for suffix in "${suffixes[@]}"; do
+  docker image inspect "$image:latest-torch$suffix" >/dev/null
+done
 
-# Tag and push CUDA 12.6
-echo "Tagging and pushing CUDA 12.6 images..."
-docker tag afitaitrec/afitaitrec:latest-torch-cuda12.6 afitaitrec/afitaitrec:${VERSION}-torch-cuda12.6
-docker push afitaitrec/afitaitrec:latest-torch-cuda12.6
-docker push afitaitrec/afitaitrec:${VERSION}-torch-cuda12.6
+for suffix in "${suffixes[@]}"; do
+  docker tag "$image:latest-torch$suffix" "$image:$version-torch$suffix"
+done
+
+for suffix in "${suffixes[@]}"; do
+  docker push "$image:$version-torch$suffix"
+  docker push "$image:latest-torch$suffix"
+done
 
 echo "All images pushed successfully!"

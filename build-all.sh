@@ -1,16 +1,14 @@
 #!/bin/bash
-# Build images for each CUDA version
+set -euo pipefail
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-# CUDA 13.0 - default "latest-torch"
-echo "Building CUDA 13.0 image (latest-torch)..."
-docker build -t afitaitrec/afitaitrec:latest-torch --build-arg CUDA_VERSION=13.0 .
+echo "Building PyTorch 2.16.0 / CUDA 13.2 image (latest-torch)..."
+docker build -t afitaitrec/afitaitrec:latest-torch --build-arg PYTORCH_VERSION=2.16.0 --build-arg CUDA_VERSION=13.2 "$SCRIPT_DIR"
 
-# CUDA 12.8
-echo "Building CUDA 12.8 image..."
-docker build -t afitaitrec/afitaitrec:latest-torch-cuda12.8 --build-arg CUDA_VERSION=12.8 .
+echo "Building PyTorch 2.11.0 / CUDA 12.8 image..."
+docker build -t afitaitrec/afitaitrec:latest-torch-cuda12.8 --build-arg PYTORCH_VERSION=2.11.0 --build-arg CUDA_VERSION=12.8 "$SCRIPT_DIR"
 
-# CUDA 12.6
-echo "Building CUDA 12.6 image..."
-docker build -t afitaitrec/afitaitrec:latest-torch-cuda12.6 --build-arg CUDA_VERSION=12.6 .
+echo "Building PyTorch 2.14.1 / CUDA 12.6 image..."
+docker build -t afitaitrec/afitaitrec:latest-torch-cuda12.6 --build-arg PYTORCH_VERSION=2.14.1 --build-arg CUDA_VERSION=12.6 "$SCRIPT_DIR"
 
 echo "All images built successfully!"

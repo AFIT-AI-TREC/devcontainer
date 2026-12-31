@@ -16,6 +16,8 @@ wandb
 torchvision
 ray[tune,rllib]
 tokenizers
+# The CUDA 12.8 base image includes spin 0.17, which requires click < 8.4.
+click>=8,!=8.3.0,<8.4
 # --- Reinforcement Learning ---
 stable-baselines3[extra]
 sb3-contrib

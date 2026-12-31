@@ -1,7 +1,11 @@
 # Devcontainer base: PyTorch with CUDA runtime
-# CUDA_VERSION options: 12.6, 12.8, 13.0 (default)
-ARG CUDA_VERSION=13.0
-FROM pytorch/pytorch:2.10.0-cuda${CUDA_VERSION}-cudnn9-runtime
+# See build-all.sh or build-all.ps1 for the supported PyTorch/CUDA pairs.
+ARG PYTORCH_VERSION=2.16.0
+ARG CUDA_VERSION=13.2
+FROM pytorch/pytorch:${PYTORCH_VERSION}-cuda${CUDA_VERSION}-cudnn9-runtime
+
+ARG PYTORCH_VERSION
+ARG CUDA_VERSION
 
 # Configure a non-root user that VS Code expects
 ARG USERNAME=vscode
@@ -39,7 +43,11 @@ RUN apt-get update \
 
 # Copy requirements and install Python packages
 COPY requirements.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
+RUN python -c 'from importlib.metadata import version; print("\n".join(f"{name}=={version(name)}" for name in ("torch", "torchvision")))' > /tmp/torch-constraints.txt \
+    && python -m pip install --no-cache-dir --break-system-packages -c /tmp/torch-constraints.txt -r /tmp/requirements.txt \
+    && python -m pip check \
+    && python -c 'import os, torch, torchvision; assert torch.__version__.split("+")[0] == os.environ["PYTORCH_VERSION"], torch.__version__; assert torch.version.cuda == os.environ["CUDA_VERSION"], torch.version.cuda; print(f"PyTorch {torch.__version__}, CUDA {torch.version.cuda}, torchvision {torchvision.__version__}")' \
+    && rm /tmp/torch-constraints.txt
 
 # Set a sensible working directory (bind mount will replace it at runtime)
 WORKDIR /workspace
